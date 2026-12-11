@@ -1,0 +1,7 @@
+# command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m pytest tests/test_ac3_permissions.py -o addopts= -p no:cacheprovider -q
+# cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
+# started_at: 2026-12-11T02:51:54.268356+00:00
+# exit_code: 0
+#--------------------------------------------------------------------
+..........                                                               [100%]
+10 passed in 16.67s

@@ -1,0 +1,17 @@
+AC	RULE	VALUE
+AC2	min_reason_length	5
+AC2	skip_actor	executor|delegatee|supervisor
+AC3	reopen_required_role	supervisor
+AC3	allowed_roles	executor|delegatee|supervisor
+AC1	blocked+unblock	in_progress
+AC1	done+reopen	todo
+AC1	in_progress+block	blocked
+AC1	in_progress+complete	done
+AC1	in_progress+skip	skipped
+AC1	skipped+reopen	todo
+AC1	todo+block	blocked
+AC1	todo+skip	skipped
+AC1	todo+start	in_progress
+AC3	role	executor
+AC3	role	delegatee
+AC3	role	supervisor

@@ -1,0 +1,8 @@
+# command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m pytest tests -o addopts= -p no:cacheprovider -q
+# cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
+# started_at: 2026-12-11T02:55:43.822714+00:00
+# exit_code: 0
+#--------------------------------------------------------------------
+.s.....s...ss...ss.......s..ss.......................................... [ 78%]
+....................                                                     [100%]
+83 passed, 9 skipped in 149.90s (0:02:29)

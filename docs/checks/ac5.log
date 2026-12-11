@@ -1,0 +1,7 @@
+# command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m pytest tests/test_ac5_events.py -o addopts= -p no:cacheprovider -q
+# cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
+# started_at: 2026-12-11T02:52:27.510999+00:00
+# exit_code: 0
+#--------------------------------------------------------------------
+.......                                                                  [100%]
+7 passed in 15.99s

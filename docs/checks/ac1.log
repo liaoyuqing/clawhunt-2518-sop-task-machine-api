@@ -1,0 +1,7 @@
+# command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m pytest tests/test_ac1_illegal_transitions.py -o addopts= -p no:cacheprovider -q
+# cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
+# started_at: 2026-12-11T02:51:16.414359+00:00
+# exit_code: 0
+#--------------------------------------------------------------------
+.s.....s...ss...ss.......s..ss.......                                    [100%]
+28 passed, 9 skipped in 55.20s
