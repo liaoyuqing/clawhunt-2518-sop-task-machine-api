@@ -357,3 +357,34 @@ class SopService:
         )
         self._assert_supervisor(role, TransitionAction.REOPEN)
         return self._transition(task, action=TransitionAction.REOPEN, actor_id=actor_id, role=role)
+
+
+def build_sop_service(session: Session) -> SopService:
+    """按环境变量装配服务：默认本地校验 + 本地审计；显式配置才启用 HTTP 转发。"""
+
+    from app.audit.service import HttpAuditSink
+    from app.config import load_settings
+    from app.sop.output_validator import HttpOutputValidator
+
+    settings = load_settings(require_database=False)
+    validator: Any = LocalOutputValidator()
+    if settings.output_validator_mode == "http":
+        if not settings.output_validator_base_url:
+            raise RuntimeError(
+                "SOP_OUTPUT_VALIDATOR_MODE=http 时必须提供 SOP_OUTPUT_VALIDATOR_BASE_URL"
+            )
+        validator = HttpOutputValidator(
+            settings.output_validator_base_url,
+            settings.validator_timeout_seconds,
+            allow_insecure=settings.allow_insecure_http,
+        )
+    audit_sink: Any = DbAuditSink(session)
+    if settings.audit_mode == "http":
+        if not settings.audit_base_url:
+            raise RuntimeError("SOP_AUDIT_MODE=http 时必须提供 SOP_AUDIT_BASE_URL")
+        audit_sink = HttpAuditSink(
+            settings.audit_base_url,
+            settings.audit_timeout_seconds,
+            allow_insecure=settings.allow_insecure_http,
+        )
+    return SopService(session, output_validator=validator, audit_sink=audit_sink)

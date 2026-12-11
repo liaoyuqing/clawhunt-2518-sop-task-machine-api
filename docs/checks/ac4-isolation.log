@@ -1,0 +1,7 @@
+# command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m pytest tests/test_ac4_checklist_isolation.py -o addopts= -p no:cacheprovider -q
+# cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
+# started_at: 2026-12-11T04:54:49.894479+00:00
+# exit_code: 0
+#--------------------------------------------------------------------
+.........                                                                [100%]
+9 passed in 17.11s

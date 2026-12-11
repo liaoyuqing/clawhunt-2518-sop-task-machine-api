@@ -17,13 +17,15 @@ from app.api.schemas import (
     TaskOut,
     TransitionResponse,
 )
-from app.sop.service import SopService
+from app.sop.service import SopService, build_sop_service
 
 router = APIRouter(prefix="/api/sop/tasks", tags=["sop-tasks"])
 
 
 def _service(session: Session) -> SopService:
-    return SopService(session)
+    """按当前配置装配：默认本地校验 + 本地审计。"""
+
+    return build_sop_service(session)
 
 
 def _response(service: SopService, event: Any, task: Any) -> TransitionResponse:

@@ -1,4 +1,4 @@
-﻿"""HTTP 接口层测试：状态码与错误体。"""
+"""HTTP 接口层测试：状态码与错误体。"""
 
 from __future__ import annotations
 

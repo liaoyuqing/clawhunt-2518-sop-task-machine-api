@@ -1,4 +1,4 @@
-﻿"""Redis 缓存层测试（无 Redis 时自动跳过）。"""
+"""Redis 缓存层测试（无 Redis 时自动跳过）。"""
 
 from __future__ import annotations
 

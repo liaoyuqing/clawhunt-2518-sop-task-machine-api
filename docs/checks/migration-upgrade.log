@@ -1,6 +1,6 @@
 # command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m alembic upgrade head
 # cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
-# started_at: 2026-12-11T02:50:19.381838+00:00
+# started_at: 2026-12-11T04:51:17.453375+00:00
 # exit_code: 0
 #--------------------------------------------------------------------
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
@@ -9,3 +9,5 @@ INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> 0001_sop_task_state_machine, SOP 待办状态机与事件表
 INFO  [alembic.runtime.migration] Running upgrade  -> 0001_sop_task_state_machine, SOP 待办状态机与事件表
+INFO  [alembic.runtime.migration] Running upgrade 0001_sop_task_state_machine -> 0002_sop_identity_nonces, 身份断言 nonce 表
+INFO  [alembic.runtime.migration] Running upgrade 0001_sop_task_state_machine -> 0002_sop_identity_nonces, 身份断言 nonce 表

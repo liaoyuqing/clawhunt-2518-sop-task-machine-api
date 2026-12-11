@@ -159,3 +159,15 @@ class AuditLog(UUIDPrimaryKeyMixin, AuditColumnsMixin, Base):
     occurred_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class SopIdentityNonce(UUIDPrimaryKeyMixin, AuditColumnsMixin, Base):
+    """身份断言 nonce：唯一索引保证同一 nonce 只能成功消费一次（防重放）。"""
+
+    __tablename__ = "sop_identity_nonces"
+
+    nonce: Mapped[str] = mapped_column(String(128), nullable=False, unique=True, index=True)
+    actor_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

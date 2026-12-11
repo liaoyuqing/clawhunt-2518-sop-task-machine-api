@@ -1,10 +1,12 @@
-﻿"""pytest 夹具：真实 PostgreSQL 16 库 + 虚构测试数据。"""
+"""pytest 夹具：真实 PostgreSQL 16 库 + 虚构测试数据。"""
 
 from __future__ import annotations
 
 import os
+import time
 import uuid
 from typing import Any, Dict, Iterator, List, Optional
+from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,13 +17,17 @@ from app.api.app import create_app
 from app.db.base import Base
 from app.db.models import (
     AuditLog,
+    SopIdentityNonce,
     SopStepTemplate,
     SopTask,
     SopTaskDependency,
     SopTaskEvent,
 )
+from app.identity import sign
 
 TEST_DSN_ENV = "SOP_TEST_DSN"
+TEST_SECRET_ENV = "SOP_IDENTITY_HMAC_SECRET"
+TEST_IDENTITY_SECRET = "unit-test-identity-secret"
 
 ORG_ID = uuid.UUID("11111111-1111-4111-8111-111111111111")
 SITE_ID = uuid.UUID("22222222-2222-4222-8222-222222222222")
@@ -32,6 +38,7 @@ OUTSIDER = "user-outsider-004"
 
 ALL_TABLES = (
     AuditLog,
+    SopIdentityNonce,
     SopStepTemplate,
     SopTaskDependency,
     SopTaskEvent,
@@ -51,7 +58,7 @@ def _drop_all(engine: Any) -> None:
         conn.execute(
             text(
                 "DROP TABLE IF EXISTS sop_task_event, sop_task_dependency, "
-                "sop_task, sop_step_template, audit_log CASCADE"
+                "sop_task, sop_step_template, audit_log, sop_identity_nonces CASCADE"
             )
         )
 
@@ -86,13 +93,83 @@ def db_session(pg_engine: Any) -> Iterator[Session]:
         session.close()
 
 
+def sign_headers(
+    *,
+    method: str,
+    path: str,
+    actor_id: str,
+    secret: str = TEST_IDENTITY_SECRET,
+    timestamp: Optional[str] = None,
+    nonce: Optional[str] = None,
+    signature: Optional[str] = None,
+) -> Dict[str, str]:
+    """构造一套身份断言头（测试侧签名，等价于平台网关行为）。"""
+
+    ts = timestamp if timestamp is not None else str(int(time.time()))
+    nc = nonce if nonce is not None else uuid.uuid4().hex
+    sig = signature
+    if sig is None:
+        sig = sign(secret, method=method, path=path, actor_id=actor_id, timestamp=ts, nonce=nc)
+    return {
+        "X-Actor-Id": actor_id,
+        "X-Identity-Timestamp": ts,
+        "X-Identity-Nonce": nc,
+        "X-Identity-Signature": sig,
+    }
+
+
+class SignedTestClient(TestClient):
+    """测试客户端：带 X-Actor-Id 时自动补签，保持既有调用写法不变。"""
+
+    def __init__(self, app: Any, *, secret: str = TEST_IDENTITY_SECRET, **kwargs: Any) -> None:
+        super().__init__(app, **kwargs)
+        self._secret = secret
+
+    def request(self, method: str, url: str, **kwargs: Any) -> Any:
+        headers = dict(kwargs.pop("headers", None) or {})
+        actor = headers.get("X-Actor-Id")
+        if actor and "X-Identity-Signature" not in headers:
+            ts = str(int(time.time()))
+            nonce = uuid.uuid4().hex
+            path = urlsplit(url).path
+            headers["X-Identity-Timestamp"] = ts
+            headers["X-Identity-Nonce"] = nonce
+            headers["X-Identity-Signature"] = sign(
+                self._secret,
+                method=method,
+                path=path,
+                actor_id=actor,
+                timestamp=ts,
+                nonce=nonce,
+            )
+        kwargs["headers"] = headers
+        return super().request(method, url, **kwargs)
+
+
 @pytest.fixture()
 def client(pg_engine: Any, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
-    """FastAPI 测试客户端：注入测试库连接串。"""
+    """FastAPI 测试客户端：注入测试库连接串与身份签名密钥（自动补签）。"""
 
     dsn = _dsn()
     monkeypatch.setenv("SOP_DATABASE_URL", dsn)
     monkeypatch.setenv("SOP_TEST_DSN", dsn)
+    monkeypatch.setenv(TEST_SECRET_ENV, TEST_IDENTITY_SECRET)
+    from app.db import session as session_module
+
+    session_module.reset_engine()
+    with SignedTestClient(create_app()) as test_client:
+        yield test_client
+    session_module.reset_engine()
+
+
+@pytest.fixture()
+def raw_client(pg_engine: Any, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """不做任何补签的客户端：用于验证伪造 / 篡改 / 重放会被拒。"""
+
+    dsn = _dsn()
+    monkeypatch.setenv("SOP_DATABASE_URL", dsn)
+    monkeypatch.setenv("SOP_TEST_DSN", dsn)
+    monkeypatch.setenv(TEST_SECRET_ENV, TEST_IDENTITY_SECRET)
     from app.db import session as session_module
 
     session_module.reset_engine()

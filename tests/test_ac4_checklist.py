@@ -1,4 +1,4 @@
-﻿"""AC4：必填检查项未勾选时 complete 返回 422。"""
+"""AC4：必填检查项未勾选时 complete 返回 422。"""
 
 from __future__ import annotations
 

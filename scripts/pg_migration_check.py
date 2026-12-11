@@ -1,4 +1,4 @@
-﻿"""迁移往返检查：在真实 PostgreSQL 16 上 downgrade → upgrade 并核对表结构。"""
+"""迁移往返检查：在真实 PostgreSQL 16 上 downgrade → upgrade 并核对表结构。"""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ TABLES = [
     'sop_task_dependency',
     'sop_step_template',
     'audit_log',
+    'sop_identity_nonces',
 ]
 
 
@@ -75,10 +76,19 @@ def main() -> int:
             {'s': 'public', 't': TABLES},
         ).scalars().all()
         rev = conn.execute(text('SELECT version_num FROM alembic_version')).scalar()
+        indexes = conn.execute(
+            text(
+                "SELECT indexname FROM pg_indexes "
+                "WHERE schemaname = :s AND tablename = 'sop_identity_nonces' "
+                "ORDER BY indexname"
+            ),
+            {'s': 'public'},
+        ).scalars().all()
     print(f'PG: {version}')
     print(f'pgvector: {ext}')
     print(f'alembic head: {rev}')
     print(f'tables: {sorted(rows)}')
+    print(f'sop_identity_nonces indexes: {sorted(indexes)}')
     missing = [t for t in TABLES if t not in set(rows)]
     if missing:
         print('FAIL: 缺表 ' + ', '.join(missing))

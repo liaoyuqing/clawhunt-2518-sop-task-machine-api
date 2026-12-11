@@ -39,3 +39,17 @@ class BusinessRuleError(SopError):
 
     status_code = 422
     code = "business_rule_violation"
+
+
+class RemoteServiceUnavailable(SopError):
+    """外部依赖（S2-AUDIT / S3-SOP-010）连接失败或超时。"""
+
+    status_code = 503
+    code = "remote_service_unavailable"
+
+
+class RemoteServiceFailed(SopError):
+    """外部依赖返回 5xx 或非法响应。"""
+
+    status_code = 502
+    code = "remote_service_failed"

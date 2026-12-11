@@ -1,4 +1,4 @@
-﻿"""一键校验脚本：迁移往返 + 分套件测试 + 证据文件产出。
+"""一键校验脚本：迁移往返 + 分套件测试 + 证据文件产出。
 
 用法（Windows PowerShell）：
     $env:SOP_DATABASE_URL = "postgresql+psycopg://<user>:<password>@<host>:5432/<db>"
@@ -31,8 +31,17 @@ SUITES = [
     ("ac5", ["tests/test_ac5_events.py"]),
     ("suite-api", ["tests/test_api.py"]),
     ("suite-cache", ["tests/test_cache.py"]),
-    ("suite-pg", ["tests/test_pg.py"]),
-    ("all", ["tests"]),
+    ("ac4-isolation", ["tests/test_ac4_checklist_isolation.py"]),
+    ("12-identity-assertion", [
+        "tests/test_identity_assertion.py",
+        "tests/test_ac1_illegal_transitions.py",
+        "tests/test_ac2_skip_reason.py",
+        "tests/test_ac3_permissions.py",
+        "tests/test_ac4_checklist.py",
+    ]),
+    ("14-http-stub", ["tests/test_http_stubs.py"]),
+    ("13-offline-state-machine", ["tests/test_state_machine_offline.py"]),
+    ("15-all-suite", ["tests"]),
 ]
 
 
@@ -94,6 +103,10 @@ def main() -> int:
             overall = overall or code
 
     for name, paths in SUITES:
+        suite_env = env
+        if name.startswith('13-'):
+            # 离线套件刻意在无任何 SOP_* 环境变量下运行
+            suite_env = {k: v for k, v in env.items() if not k.startswith('SOP_')}
         code = run(
             [
                 PYTEST,
@@ -107,7 +120,7 @@ def main() -> int:
                 '-q',
             ],
             CHECKS / f'{name}.log',
-            env,
+            suite_env,
         )
         results[name] = code
         overall = overall or code

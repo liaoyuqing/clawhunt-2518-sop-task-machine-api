@@ -1,11 +1,13 @@
 # command: E:\AI接单\Clawhunt\delivery\work\2518\repo\.venv\Scripts\python.exe -m alembic downgrade base
 # cwd: E:\AI接单\Clawhunt\delivery\work\2518\repo
-# started_at: 2026-12-11T02:50:17.283661+00:00
+# started_at: 2026-12-11T04:51:14.494493+00:00
 # exit_code: 0
 #--------------------------------------------------------------------
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 0002_sop_identity_nonces -> 0001_sop_task_state_machine, 身份断言 nonce 表
+INFO  [alembic.runtime.migration] Running downgrade 0002_sop_identity_nonces -> 0001_sop_task_state_machine, 身份断言 nonce 表
 INFO  [alembic.runtime.migration] Running downgrade 0001_sop_task_state_machine -> , SOP 待办状态机与事件表
 INFO  [alembic.runtime.migration] Running downgrade 0001_sop_task_state_machine -> , SOP 待办状态机与事件表

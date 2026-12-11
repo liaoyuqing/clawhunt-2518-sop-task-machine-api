@@ -12,6 +12,12 @@ ENV_AUDIT_MODE = "SOP_AUDIT_MODE"
 ENV_AUDIT_BASE_URL = "SOP_AUDIT_BASE_URL"
 ENV_OUTPUT_VALIDATOR_MODE = "SOP_OUTPUT_VALIDATOR_MODE"
 ENV_OUTPUT_VALIDATOR_BASE_URL = "SOP_OUTPUT_VALIDATOR_BASE_URL"
+ENV_IDENTITY_SECRET = "SOP_IDENTITY_HMAC_SECRET"
+ENV_AUDIT_TIMEOUT = "SOP_AUDIT_TIMEOUT_SECONDS"
+ENV_VALIDATOR_TIMEOUT = "SOP_VALIDATOR_TIMEOUT_SECONDS"
+ENV_ALLOW_INSECURE_HTTP = "SOP_ALLOW_INSECURE_HTTP"
+
+DEFAULT_REMOTE_TIMEOUT_SECONDS = 3.0
 
 
 @dataclass(frozen=True)
@@ -22,6 +28,29 @@ class Settings:
     audit_base_url: Optional[str]
     output_validator_mode: str
     output_validator_base_url: Optional[str]
+    identity_hmac_secret: Optional[str] = None
+    audit_timeout_seconds: float = DEFAULT_REMOTE_TIMEOUT_SECONDS
+    validator_timeout_seconds: float = DEFAULT_REMOTE_TIMEOUT_SECONDS
+    allow_insecure_http: bool = False
+
+
+def _float_env(name: str, default: float) -> float:
+    """读取正数秒级超时；非法值回落到默认值。"""
+
+    raw = (os.environ.get(name) or "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+def _bool_env(name: str) -> bool:
+    """只认 1/true/yes。"""
+
+    return (os.environ.get(name) or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def load_settings(require_database: bool = True) -> Settings:
@@ -42,4 +71,10 @@ def load_settings(require_database: bool = True) -> Settings:
         audit_base_url=audit_base_url,
         output_validator_mode=validator_mode,
         output_validator_base_url=validator_base_url,
+        identity_hmac_secret=(os.environ.get(ENV_IDENTITY_SECRET) or "").strip() or None,
+        audit_timeout_seconds=_float_env(ENV_AUDIT_TIMEOUT, DEFAULT_REMOTE_TIMEOUT_SECONDS),
+        validator_timeout_seconds=_float_env(
+            ENV_VALIDATOR_TIMEOUT, DEFAULT_REMOTE_TIMEOUT_SECONDS
+        ),
+        allow_insecure_http=_bool_env(ENV_ALLOW_INSECURE_HTTP),
     )

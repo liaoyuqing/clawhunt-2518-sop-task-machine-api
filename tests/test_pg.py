@@ -1,4 +1,4 @@
-﻿"""PG 专项：确认跑在真实 PostgreSQL 16 + pgvector 上。"""
+"""PG 专项：确认跑在真实 PostgreSQL 16 + pgvector 上。"""
 
 from __future__ import annotations
 

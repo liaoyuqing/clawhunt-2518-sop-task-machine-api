@@ -1,4 +1,4 @@
-﻿"""导出 AC2-AC5 的关键实测值证据文件。"""
+"""导出 AC2-AC5 的关键实测值证据文件。"""
 
 from __future__ import annotations
 
